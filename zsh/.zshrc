@@ -14,6 +14,11 @@ COMPLETION_WAITING_DOTS="true"
 
 # User configuration
 
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt SHARE_HISTORY
+
 # export MANPATH="/usr/local/man:$MANPATH"
 
 # You may need to manually set your language environment
@@ -55,6 +60,7 @@ fi
 if [[ -e ~/dotfiles/aws ]]; then
     source ~/dotfiles/aws
 fi
+
 eval "$(starship init zsh)"
 
 # Added by Windsurf - Next
@@ -70,12 +76,29 @@ export NVM_DIR="$HOME/.nvm"
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
-source <(stellar completion --shell zsh)
+
+# macOS: stellar completion
+source <(stellar completion --shell zsh) 2>/dev/null
+
+# macOS: Homebrew library path
 export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
-export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
-eval "$(/opt/homebrew/bin/mise activate)"
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+
+# macOS: mise
+eval "$(/opt/homebrew/bin/mise activate)" 2>/dev/null
+
+# macOS: Docker CLI completions
 fpath=(/Users/ijonas/.docker/completions $fpath)
 autoload -Uz compinit
 compinit
-# End of Docker CLI completions
+
+# Linux: Google Cloud SDK
+if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc'; fi
+if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc'; fi
+
+# Linux: Android SDK
+export JAVA_HOME=/opt/android-studio/jbr
+export ANDROID_HOME=$HOME/Android/Sdk
+export PATH=$JAVA_HOME/bin:$PATH:$ANDROID_HOME/platform-tools
+
+# opencode
+export PATH=$HOME/.opencode/bin:$PATH

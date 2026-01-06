@@ -87,3 +87,6 @@ alias renew-claude='npm i -g @anthropic-ai/claude-code && claude'
 
 alias ls='eza'
 alias find='fd'
+
+alias disablewg='sudo systemctl disable wg-quick@protonvpn.service'
+alias enablewg='sudo systemctl enable wg-quick@protonvpn.service'

@@ -70,3 +70,12 @@ export NVM_DIR="$HOME/.nvm"
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+source <(stellar completion --shell zsh)
+export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
+export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
+eval "$(/opt/homebrew/bin/mise activate)"
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=(/Users/ijonas/.docker/completions $fpath)
+autoload -Uz compinit
+compinit
+# End of Docker CLI completions

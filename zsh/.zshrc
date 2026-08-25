@@ -1,4 +1,5 @@
-
+# Homebrew (must be early for pyenv, starship, etc.)
+eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # Uncomment the following line if pasting URLs and other text is messed up.
 # DISABLE_MAGIC_FUNCTIONS="true"
@@ -87,16 +88,49 @@ export NVM_DIR="$HOME/.nvm"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# opencode
-export PATH=/home/ijonas/.opencode/bin:$PATH
+# macOS: stellar completion
+source <(stellar completion --shell zsh) 2>/dev/null
 
-# The next line updates PATH for the Google Cloud SDK.
+# macOS: Homebrew library path
+export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
+
+# macOS: mise
+eval "$(/opt/homebrew/bin/mise activate)" 2>/dev/null
+
+# macOS: Docker CLI completions
+fpath=(/Users/ijonas/.docker/completions $fpath)
+autoload -Uz compinit
+compinit
+
+# Linux: Google Cloud SDK
 if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
 if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc'; fi
 
-
+# Linux: Android SDK
 export JAVA_HOME=/opt/android-studio/jbr
 export ANDROID_HOME=$HOME/Android/Sdk
 export PATH=$JAVA_HOME/bin:$PATH:$ANDROID_HOME/platform-tools
+
+CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+
+# opencode
+export PATH=$HOME/.opencode/bin:$PATH
+
+# The next line updates PATH for the Google Cloud SDK.
+if [ -f '/Users/ijonas/proj/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/ijonas/proj/google-cloud-sdk/path.zsh.inc'; fi
+
+# The next line enables shell command completion for gcloud.
+if [ -f '/Users/ijonas/proj/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/ijonas/proj/google-cloud-sdk/completion.zsh.inc'; fi
+export PATH="$HOME/.plamen:$PATH"
+
+# Hermes Agent — ensure ~/.local/bin is on PATH
+export PATH="$HOME/.local/bin:$PATH"
+
+# Keep nvm's selected Node ahead of tools that prepend their own node binaries.
+if command -v nvm >/dev/null 2>&1; then
+    export PATH="$(nvm_strip_path "$PATH" "/bin")"
+    nvm_auto use >/dev/null 2>&1
+fi
+# >>> plamen toolchain PATH >>>
+export PATH="/Users/ijonas/.foundry/bin:/Users/ijonas/go/bin:/Users/ijonas/bin:/Users/ijonas/.cargo/bin:/Users/ijonas/.local/bin:/Users/ijonas/.local/share/solana/install/active_release/bin:/Users/ijonas/.avm/bin:/Users/ijonas/.npm-global/bin:/Users/ijonas/.aptoscli/bin:$PATH"
+# <<< plamen toolchain PATH <<<

@@ -1,7 +1,7 @@
 ---
 description: Understand the codebase
 agent: plan
-model: anthropic/claude-sonnet-4-5
+model: openai/gpt-5.3-codex
 ---
 
-Read README.md, AGENTS.md, docs/*, and run git ls-files to understand this codebase
+Read README.md, AGENTS.md, CLAUDE.md, docs/*, and run git ls-files to understand this codebase

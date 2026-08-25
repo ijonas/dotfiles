@@ -32,7 +32,7 @@
       "type": "remote",
       "url": "https://mcp.context7.com/mcp",
       "headers": {
-        "CONTEXT7_API_KEY": ""
+        "CONTEXT7_API_KEY": "ctx7sk-16575a33-66c1-48d4-839f-702ffc360a0f"
       },
       "enabled": true
     },
@@ -41,11 +41,11 @@
       "command": [
         "npx",
         "-y",
-        "@modelcontextprotocol/server-exa"
+        "exa-mcp-server"
       ],
       "enabled": true,
       "environment": {
-        "EXA_API_KEY": ""
+        "EXA_API_KEY": "52d05cab-f760-4a75-9119-17420461a3fb"
       }
     },
     "linear": {
@@ -56,9 +56,12 @@
         "mcp-remote",
         "https://mcp.linear.app/mcp"
       ]
+    },
+    "notion": {
+      "type": "remote",
+      "url": "https://mcp.notion.com/mcp",
+      "enabled": true
     }
   },
-  "plugin": [
-    "oh-my-opencode"
-  ]
+  "plugin": []
 }

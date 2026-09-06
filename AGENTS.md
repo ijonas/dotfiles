@@ -54,11 +54,15 @@ remote bootstrap. It must:
 - support Linux and macOS explicitly and reject unknown operating systems;
 - install or verify `git`, `stow`, `zsh`, and `curl` before use;
 - bootstrap Homebrew on macOS when it is not already installed;
+- install AeroSpace with borders and SketchyBar with Hack Nerd Font from their
+  official Homebrew taps on macOS unless their matching package is skipped;
 - clone the repository to `$DOTFILES_DIR` (default: `$HOME/dotfiles`) when run
   outside a checkout;
 - install Oh My Zsh unattended without replacing the repository's `.zshrc`;
 - run GNU Stow with the repository root as its source and `$HOME` as its target;
 - never stow `aerospace` or `sketchybar` on Linux;
+- treat `--skip-aerospace` and `--skip-sketchybar` as skipping both the
+  matching Homebrew tools and Stow package;
 - stop on stow conflicts rather than adopting or deleting user files.
 
 Linux dependency installation currently supports `apt`, `dnf`, `pacman`, and

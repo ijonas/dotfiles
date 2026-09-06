@@ -27,7 +27,8 @@ Usage: bin/install [--no-oh-my-zsh] [--skip-PACKAGE] [--help]
 
 Options:
   --no-oh-my-zsh  Skip the Oh My Zsh installation
-  --skip-PACKAGE  Skip a stow package (may be specified more than once)
+  --skip-PACKAGE  Skip a stow package and its matching macOS tools
+                  (may be specified more than once)
   -h, --help      Show this help
 
 Environment variables:
@@ -60,6 +61,35 @@ have() {
     command -v "$1" >/dev/null 2>&1
 }
 
+is_skipped() {
+    case " $SKIP_PACKAGES " in
+        *" $1 "*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+install_brew_formula() {
+    package_name=$1
+    formula=$2
+
+    if brew list --formula "$package_name" >/dev/null 2>&1; then
+        say "Homebrew formula already installed: $package_name"
+    else
+        brew install "$formula"
+    fi
+}
+
+install_brew_cask() {
+    package_name=$1
+    cask=$2
+
+    if brew list --cask "$package_name" >/dev/null 2>&1; then
+        say "Homebrew cask already installed: $package_name"
+    else
+        brew install --cask "$cask"
+    fi
+}
+
 install_macos_dependencies() {
     if ! have brew; then
         have curl || die "curl is required to install Homebrew"
@@ -86,6 +116,21 @@ install_macos_dependencies() {
         say "Installing dependencies with Homebrew:$missing"
         # shellcheck disable=SC2086
         brew install $missing
+    fi
+
+    if ! is_skipped aerospace; then
+        say "Installing AeroSpace and borders"
+        brew tap nikitabobko/tap
+        brew tap FelixKratz/formulae
+        install_brew_cask aerospace nikitabobko/tap/aerospace
+        install_brew_formula borders FelixKratz/formulae/borders
+    fi
+
+    if ! is_skipped sketchybar; then
+        say "Installing SketchyBar and its font"
+        brew tap FelixKratz/formulae
+        install_brew_formula sketchybar FelixKratz/formulae/sketchybar
+        install_brew_cask font-hack-nerd-font font-hack-nerd-font
     fi
 }
 
@@ -141,9 +186,9 @@ for dependency in git stow zsh curl; do
     have "$dependency" || die "$dependency is required but was not found after installation"
 done
 
-SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || true)
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || true)
 if [ -n "$SCRIPT_DIR" ] && [ -d "$SCRIPT_DIR/../.git" ]; then
-    REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+    REPO_DIR=$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)
 else
     REPO_DIR=$DOTFILES_DIR
     if [ -e "$REPO_DIR" ]; then

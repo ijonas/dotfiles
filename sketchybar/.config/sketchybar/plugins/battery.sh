@@ -1,9 +1,9 @@
 #!/bin/sh
 
-PERCENTAGE="$(pmset -g batt | grep -Eo "\d+%" | cut -d% -f1)"
-CHARGING="$(pmset -g batt | grep 'AC Power')"
+PERCENTAGE="$(pmset -g batt | grep -Eo '[0-9]+%' | head -n 1 | tr -d '%')"
+POWER_SOURCE="$(pmset -g batt | head -n 1)"
 
-if [ "$PERCENTAGE" = "" ]; then
+if [ -z "$PERCENTAGE" ]; then
   exit 0
 fi
 
@@ -19,7 +19,7 @@ case "${PERCENTAGE}" in
   *) ICON=""
 esac
 
-if [[ "$CHARGING" != "" ]]; then
+if echo "$POWER_SOURCE" | grep -q 'AC Power'; then
   ICON=""
 fi
 

@@ -17,9 +17,10 @@ The installer will:
 
 1. Detect Linux or macOS.
 2. Install Git, GNU Stow, Zsh, and curl when they are missing.
-3. Clone this repository to `~/dotfiles`.
-4. Stow the packages appropriate for the operating system into `$HOME`.
-5. Install Oh My Zsh without replacing the managed `.zshrc`.
+3. On macOS, install AeroSpace, SketchyBar, borders, and Hack Nerd Font.
+4. Clone this repository to `~/dotfiles`.
+5. Stow the packages appropriate for the operating system into `$HOME`.
+6. Install Oh My Zsh without replacing the managed `.zshrc`.
 
 On macOS, Homebrew is bootstrapped if necessary. On Linux, dependency
 installation supports `apt`, `dnf`, `pacman`, and `zypper` and may prompt for
@@ -43,7 +44,7 @@ The installer can be configured with:
 | Option | Purpose |
 | --- | --- |
 | `--no-oh-my-zsh` | Skip the Oh My Zsh installation |
-| `--skip-PACKAGE` | Skip a stow package; repeat for multiple packages |
+| `--skip-PACKAGE` | Skip a stow package and its matching macOS tools; repeat for multiple packages |
 | `DOTFILES_DIR=/path` | Change the clone destination from `~/dotfiles` |
 | `DOTFILES_REPO_URL=url` | Override the SSH clone URL |
 | `INSTALL_OH_MY_ZSH=0` | Skip Oh My Zsh through an environment variable |
@@ -84,8 +85,8 @@ These packages are installed only on macOS:
 
 | Package | Destination | Contents |
 | --- | --- | --- |
-| `aerospace` | `~/.aerospace.toml` | Aerospace window-manager configuration |
-| `sketchybar` | `~/.config/sketchybar` | SketchyBar configuration and plugins |
+| `aerospace` | `~/.aerospace.toml` | AeroSpace configuration; installs AeroSpace and borders |
+| `sketchybar` | `~/.config/sketchybar` | SketchyBar configuration and plugins; installs SketchyBar and Hack Nerd Font |
 
 Files such as `path`, `pyenv`, `nvm`, `golang`, and `julia` live at the
 repository root and are sourced by `.zshrc`; they are not separate stow

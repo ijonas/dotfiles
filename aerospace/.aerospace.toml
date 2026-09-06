@@ -1,16 +1,17 @@
-# Place a copy of this config to ~/.aerospace.toml
-# After that, you can edit ~/.aerospace.toml to your liking
+# Managed by ~/dotfiles and linked to ~/.aerospace.toml by GNU Stow.
 
-# You can use it to add commands that run after login to macOS user session.
-# 'start-at-login' needs to be 'true' for 'after-login-command' to work
-# Available commands: https://nikitabobko.github.io/AeroSpace/commands
-after-login-command = []
+config-version = 2
+
+# Keep the six named workspaces available even while they are empty so that
+# SketchyBar can render a stable set of controls.
+persistent-workspaces = ['1', '2', '3', '4', '5', '6']
 
 # You can use it to add commands that run after AeroSpace startup.
 # 'after-startup-command' is run after 'after-login-command'
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = [
-  'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0'
+  'exec-and-forget borders active_color=0xffe1e3e4 inactive_color=0xff494d64 width=5.0',
+  'exec-and-forget sketchybar'
 ]
 
 exec-on-workspace-change = ['/bin/bash', '-c',
@@ -214,61 +215,61 @@ up = 'volume up'
 shift-down = ['volume set 0', 'mode main']
 
 [[on-window-detected]]
-    if.app-id = 'com.flexibits.fantastical2.mac'
+    if = 'test %{app-bundle-id} = com.flexibits.fantastical2.mac'
     run = 'move-node-to-workspace 4'
 
 [[on-window-detected]]
-    if.app-id = 'ru.keepcoder.Telegram'
+    if = 'test %{app-bundle-id} = ru.keepcoder.Telegram'
     run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-    if.app-id = 'com.tinyspeck.slackmacgap'
+    if = 'test %{app-bundle-id} = com.tinyspeck.slackmacgap'
     run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-    if.app-id = 'com.exafunction.windsurf'
+    if = 'test %{app-bundle-id} = com.exafunction.windsurf'
     run = 'move-node-to-workspace 2'
 
 [[on-window-detected]]
-    if.app-id = 'com.microsoft.VSCode'
+    if = 'test %{app-bundle-id} = com.microsoft.VSCode'
     run = 'move-node-to-workspace 2'
     
 [[on-window-detected]]
-    if.app-id = 'com.googlecode.iterm2'
+    if = 'test %{app-bundle-id} = com.googlecode.iterm2'
     run = 'move-node-to-workspace 3'
 
 [[on-window-detected]]
-    if.app-id = 'com.mitchellh.ghostty'
+    if = 'test %{app-bundle-id} = com.mitchellh.ghostty'
     run = 'move-node-to-workspace 3'
 
 [[on-window-detected]]
-    if.app-id = 'com.google.Chrome'
+    if = 'test %{app-bundle-id} = com.google.Chrome'
     run = 'move-node-to-workspace 1'
 
 [[on-window-detected]]
-    if.app-id = 'com.anthropic.claudefordesktop'
+    if = 'test %{app-bundle-id} = com.anthropic.claudefordesktop'
     run = 'move-node-to-workspace 6'
 
 [[on-window-detected]]
-    if.app-id = 'ai.perplexity.comet'
+    if = 'test %{app-bundle-id} = ai.perplexity.comet'
     run = 'move-node-to-workspace 1'
 
 [[on-window-detected]]
-    if.app-id = 'com.openai.chat'
-    run = 'move-node-to-workspace 1'
+    if = 'test %{app-bundle-id} = com.openai.codex'
+    run = 'move-node-to-workspace 6'
 
 [[on-window-detected]]
-    if.app-id = 'com.hnc.Discord'
+    if = 'test %{app-bundle-id} = com.hnc.Discord'
     run = 'move-node-to-workspace 5'
 
 [[on-window-detected]]
-    if.app-id = 'dev.warp.Warp-Stable'
+    if = 'test %{app-bundle-id} = dev.warp.Warp-Stable'
     run = 'move-node-to-workspace 3'
     
 [[on-window-detected]]
-    if.app-id = 'com.todoist.mac.Todoist'
+    if = 'test %{app-bundle-id} = com.todoist.mac.Todoist'
     run = 'move-node-to-workspace 4'
 
 [[on-window-detected]]
-    if.app-id = 'net.whatsapp.WhatsApp'
+    if = 'test %{app-bundle-id} = net.whatsapp.WhatsApp'
     run = 'move-node-to-workspace 5'

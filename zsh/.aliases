@@ -87,5 +87,6 @@ alias clauded='claude --dangerously-skip-permissions'
 alias ls='eza'
 
 alias disablewg='sudo systemctl disable wg-quick@protonvpn.service'
-alias enablewg='sudo systemctl enable wg-quick@protonvpn.service'
+alias enablewg='sudo systemctl disable wg-quick@protonvpn.service'
 
+alias cdx='codex --dangerously-bypass-approvals-and-sandbox resume'

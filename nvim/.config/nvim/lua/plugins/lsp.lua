@@ -52,7 +52,9 @@ return {
         "solidity_ls",
         -- add other servers if needed
       },
-      automatic_installation = true,
+      -- stylua is used as a formatter via conform; Mason's stylua build has no
+      -- `--lsp` mode, so don't let mason-lspconfig start it as a language server.
+      automatic_enable = { exclude = { "stylua" } },
     },
     config = function(_, opts)
       require("mason-lspconfig").setup(opts)

@@ -1,8 +1,4 @@
 {
-  "LazyVim": {
-    "branch": "main",
-    "commit": "459a4c3b1059671e766a46c7cc223827dc67e3d0"
-  },
   "LuaSnip": {
     "branch": "master",
     "commit": "0abc8f390b278c3b4aabc4c004ac8a088b65cf24"

@@ -18,8 +18,8 @@ exec-on-workspace-change = ['/bin/bash', '-c',
     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
 ]
 
-# Start AeroSpace at login
-start-at-login = true
+# Disabled on this Mac when returning to native window management.
+start-at-login = false
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
@@ -67,7 +67,9 @@ inner.horizontal = 8
 inner.vertical =   2
 outer.left =       2
 outer.bottom =     2
-outer.top =        38
+# The built-in display already reserves 32 points for the notch/menu-bar area,
+# which fits SketchyBar. External displays still need space reserved for the bar.
+outer.top =        [{ monitor."^Built-in Retina Display$" = 0 }, 38]
 outer.right =      2
 
 # 'main' binding mode declaration

@@ -1,0 +1,145 @@
+#!/bin/bash
+# cprofile: manage per-company Claude Code profiles.
+# Config: ~/.config/claude-profiles/profiles.conf
+set -euo pipefail
+
+CONF="${CPROFILE_CONF:-$HOME/.config/claude-profiles/profiles.conf}"
+DEFAULT_DIR="$HOME/.claude"
+# Items shared from ~/.claude into every other profile's config dir.
+SHARED="settings.json CLAUDE.md skills agents commands rules hooks plugins output-styles keybindings.json"
+
+expand() { case "$1" in "~") echo "$HOME" ;; "~/"*) echo "$HOME/${1#\~/}" ;; *) echo "$1" ;; esac; }
+phys() { if [ -d "$1" ]; then (cd "$1" && pwd -P); else echo "$1"; fi; }
+
+# Emit: name<TAB>root<TAB>config_dir<TAB>colour for every profile.
+profiles() {
+  [ -f "$CONF" ] || { echo "cprofile: no config at $CONF" >&2; exit 1; }
+  while read -r name root cfg colour _; do
+    case "$name" in ''|'#'*) continue ;; esac
+    printf '%s\t%s\t%s\t%s\n' "$name" "$(expand "$root")" "$(expand "$cfg")" "${colour:-250}"
+  done < "$CONF"
+}
+
+# Profile whose root contains DIR (logical or physical path). Empty if none.
+resolve() {
+  local dir="${1:-$PWD}" pdir name root cfg colour proot
+  pdir=$(phys "$dir")
+  while IFS=$'\t' read -r name root cfg colour; do
+    proot=$(phys "$root")
+    for d in "$dir" "$pdir"; do
+      for r in "$root" "$proot"; do
+        case "$d/" in "$r"/*) printf '%s\t%s\t%s\t%s\n' "$name" "$root" "$cfg" "$colour"; return 0 ;; esac
+      done
+    done
+  done < <(profiles)
+  return 1
+}
+
+by_name() { profiles | awk -F'\t' -v n="$1" '$1==n' | grep . || { echo "cprofile: unknown profile '$1'" >&2; exit 1; }; }
+by_config_dir() { profiles | awk -F'\t' -v c="$1" '$3==c' | head -1; }
+
+# Run claude with the given config dir (leave the var unset for ~/.claude).
+run_claude() {
+  local cfg="$1"; shift
+  if [ "$cfg" = "$DEFAULT_DIR" ]; then env -u CLAUDE_CONFIG_DIR claude "$@"
+  else CLAUDE_CONFIG_DIR="$cfg" claude "$@"; fi
+}
+
+auth_line() {
+  local out
+  out=$(run_claude "$1" auth status --json 2>/dev/null) || { echo "not logged in"; return; }
+  echo "$out" | jq -r 'if .loggedIn then "\(.email // "?") · \(.subscriptionType // .authMethod // "?") · \(.orgName // "")" else "not logged in" end' 2>/dev/null || echo "unknown"
+}
+
+cmd_setup() {
+  local only="${1:-}" name root cfg colour item
+  while IFS=$'\t' read -r name root cfg colour; do
+    [ -n "$only" ] && [ "$only" != "$name" ] && continue
+    mkdir -p "$root"
+    if [ "$cfg" = "$DEFAULT_DIR" ]; then echo "$name: uses $DEFAULT_DIR (nothing to link)"; continue; fi
+    mkdir -p "$cfg"; chmod 700 "$cfg"
+    for item in $SHARED; do
+      [ -e "$DEFAULT_DIR/$item" ] || continue
+      if [ -L "$cfg/$item" ]; then continue
+      elif [ -e "$cfg/$item" ]; then echo "$name: $cfg/$item exists and is not a link, left alone" >&2
+      else ln -s "$DEFAULT_DIR/$item" "$cfg/$item"; fi
+    done
+    echo "$name: $cfg ready"
+  done < <(profiles)
+}
+
+cmd_status() {
+  local dir="${1:-$PWD}" line name root cfg colour active
+  if line=$(resolve "$dir"); then
+    IFS=$'\t' read -r name root cfg colour <<<"$line"
+    echo "folder:   $dir"
+    echo "profile:  $name  (root $root)"
+    echo "config:   $cfg"
+    echo "login:    $(auth_line "$cfg")"
+  else
+    echo "folder:   $dir"
+    echo "profile:  none (outside every company folder; claude uses ${CLAUDE_CONFIG_DIR:-$DEFAULT_DIR})"
+  fi
+  active="${CLAUDE_CONFIG_DIR:-}"
+  [ -n "$active" ] && echo "note:     CLAUDE_CONFIG_DIR=$active is set in this shell and overrides the folder mapping"
+  return 0
+}
+
+cmd_doctor() {
+  local name root cfg colour item bad
+  while IFS=$'\t' read -r name root cfg colour; do
+    echo "== $name"
+    [ -d "$root" ] && echo "  root    $root" || echo "  root    $root  MISSING (run: cprofile setup)"
+    if [ ! -d "$cfg" ]; then echo "  config  $cfg  MISSING (run: cprofile setup)"; continue; fi
+    echo "  config  $cfg"
+    if [ "$cfg" != "$DEFAULT_DIR" ]; then
+      bad=""
+      for item in $SHARED; do
+        [ -e "$DEFAULT_DIR/$item" ] || continue
+        [ -L "$cfg/$item" ] && [ -e "$cfg/$item" ] || bad="$bad $item"
+      done
+      [ -z "$bad" ] && echo "  shared  ok" || echo "  shared  not linked:$bad (run: cprofile setup)"
+    fi
+    echo "  login   $(auth_line "$cfg")"
+  done < <(profiles)
+}
+
+usage() {
+  cat <<'U'
+cprofile: per-company Claude Code profiles
+
+  cprofile [status] [dir]   which profile a folder maps to, and its login
+  cprofile list             all profiles
+  cprofile setup [name]     create company folders and config dirs, link shared config
+  cprofile login <name>     sign in to that company's Claude account
+  cprofile logout <name>    sign out of that company's Claude account
+  cprofile doctor           check every profile's folders, links and login
+  cprofile run <name> ...   run claude with that profile from anywhere
+
+  For scripts:  resolve [dir] | name [dir] | config-dir [dir] | colour [dir]
+                active-name   (profile of $CLAUDE_CONFIG_DIR, or ~/.claude)
+
+Config: ~/.config/claude-profiles/profiles.conf
+U
+}
+
+field() { local n="$1"; shift; resolve "$@" | cut -f"$n"; }
+
+case "${1:-status}" in
+  status)      shift || true; cmd_status "$@" ;;
+  list)        profiles | awk -F'\t' '{printf "%-16s %-28s %s\n", $1, $2, $3}' | sed "s#$HOME#~#g" ;;
+  setup)       shift; cmd_setup "${1:-}" ;;
+  doctor)      cmd_doctor ;;
+  login|logout)
+               [ -n "${2:-}" ] || { usage; exit 1; }
+               cfg=$(by_name "$2" | cut -f3); run_claude "$cfg" auth "$1" ;;
+  run)         [ -n "${2:-}" ] || { usage; exit 1; }
+               cfg=$(by_name "$2" | cut -f3); shift 2; run_claude "$cfg" "$@" ;;
+  resolve)     shift; resolve "$@" ;;
+  name)        shift; field 1 "$@" ;;
+  config-dir)  shift; field 3 "$@" ;;
+  colour|color) shift; field 4 "$@" ;;
+  active-name) by_config_dir "${CLAUDE_CONFIG_DIR:-$DEFAULT_DIR}" | cut -f1 ;;
+  help|-h|--help) usage ;;
+  *)           if [ -d "$1" ]; then cmd_status "$1"; else usage; exit 1; fi ;;
+esac

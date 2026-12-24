@@ -50,7 +50,13 @@ fi
 # pyenv: shims only. virtualenv-init is omitted because its hook runs before every prompt.
 export PYENV_ROOT="$HOME/.pyenv"
 if command -v pyenv >/dev/null 2>&1; then
-    eval "$(pyenv init - --no-rehash zsh)"
+    path=("$PYENV_ROOT/shims" "${(@)path:#$PYENV_ROOT/shims}")
+    export PYENV_SHELL=zsh
+    pyenv() {
+        unfunction pyenv
+        eval "$(command pyenv init - --no-rehash zsh)"
+        pyenv "$@"
+    }
 fi
 if [[ -e ~/.aliases ]]; then
     source ~/.aliases
@@ -96,10 +102,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # macOS: mise
 eval "$(/opt/homebrew/bin/mise activate)" 2>/dev/null
-
-# Linux: Google Cloud SDK
-if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc'; fi
-if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc'; fi
 
 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
 

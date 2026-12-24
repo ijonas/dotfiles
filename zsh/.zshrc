@@ -14,6 +14,8 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 COMPLETION_WAITING_DOTS="true"
 
 # Oh My Zsh is installed by bin/install. Keep startup usable when it is absent.
+# Completion dirs must be on fpath before Oh My Zsh runs compinit (once).
+fpath=("$HOME/.docker/completions" $fpath)
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME=""
 plugins=(git)
@@ -45,14 +47,13 @@ if [[ -e ~/.secret-env ]]; then
     source ~/.secret-env
 fi
 
-if [[ -e ~/dotfiles/pyenv ]]; then
-    source ~/dotfiles/pyenv
+# pyenv: shims only. virtualenv-init is omitted because its hook runs before every prompt.
+export PYENV_ROOT="$HOME/.pyenv"
+if command -v pyenv >/dev/null 2>&1; then
+    eval "$(pyenv init - --no-rehash zsh)"
 fi
 if [[ -e ~/.aliases ]]; then
     source ~/.aliases
-fi
-if [[ -e ~/dotfiles/nvm ]]; then
-    source ~/dotfiles/nvm
 fi
 if [[ -e ~/dotfiles/julia ]]; then
     source ~/dotfiles/julia
@@ -78,8 +79,13 @@ fi
 export PATH="/Users/ijonas/.codeium/windsurf/bin:$PATH"
 
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# Load nvm on first use; the default Node is put on PATH directly further down.
+nvm() {
+    unfunction nvm
+    source "$NVM_DIR/nvm.sh" --no-use
+    [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+    nvm "$@"
+}
 
 # bun completions
 [ -s "/Users/ijonas/.bun/_bun" ] && source "/Users/ijonas/.bun/_bun"
@@ -88,33 +94,18 @@ export NVM_DIR="$HOME/.nvm"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# macOS: stellar completion
-source <(stellar completion --shell zsh) 2>/dev/null
-
-# macOS: Homebrew library path
-export DYLD_LIBRARY_PATH="/opt/homebrew/lib:$DYLD_LIBRARY_PATH"
-
 # macOS: mise
 eval "$(/opt/homebrew/bin/mise activate)" 2>/dev/null
-
-# macOS: Docker CLI completions
-fpath=(/Users/ijonas/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
 
 # Linux: Google Cloud SDK
 if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/path.zsh.inc'; fi
 if [ -f '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/ijonas/proj/shapeshifters/google-cloud-sdk/completion.zsh.inc'; fi
 
-# Linux: Android SDK
-export JAVA_HOME=/opt/android-studio/jbr
-export ANDROID_HOME=$HOME/Android/Sdk
-export PATH=$JAVA_HOME/bin:$PATH:$ANDROID_HOME/platform-tools
-
 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
 
-# opencode
-export PATH=$HOME/.opencode/bin:$PATH
+# Prefer package-manager OpenCode; retain the standalone install as a fallback.
+# Remove inherited copies before appending so reloading also fixes existing PATHs.
+path=("${(@)path:#$HOME/.opencode/bin}" "$HOME/.opencode/bin")
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f '/Users/ijonas/proj/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/ijonas/proj/google-cloud-sdk/path.zsh.inc'; fi
@@ -127,10 +118,28 @@ export PATH="$HOME/.plamen:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
 # Keep nvm's selected Node ahead of tools that prepend their own node binaries.
-if command -v nvm >/dev/null 2>&1; then
-    export PATH="$(nvm_strip_path "$PATH" "/bin")"
-    nvm_auto use >/dev/null 2>&1
+if [[ -r "$NVM_DIR/alias/default" ]]; then
+    _node_bins=("$NVM_DIR"/versions/node/v${$(<"$NVM_DIR/alias/default")#v}*/bin(N/nOn))
+    if (( $#_node_bins )); then
+        path=("$_node_bins[1]" "${(@)path:#$NVM_DIR/versions/node/*}")
+        export NVM_BIN="$_node_bins[1]"
+    fi
+    unset _node_bins
 fi
 # >>> plamen toolchain PATH >>>
 export PATH="/Users/ijonas/.foundry/bin:/Users/ijonas/go/bin:/Users/ijonas/bin:/Users/ijonas/.cargo/bin:/Users/ijonas/.local/bin:/Users/ijonas/.local/share/solana/install/active_release/bin:/Users/ijonas/.avm/bin:/Users/ijonas/.npm-global/bin:/Users/ijonas/.aptoscli/bin:$PATH"
 # <<< plamen toolchain PATH <<<
+
+# Per-company Claude Code profiles (see ~/dotfiles/claude-profiles, `cprofile help`)
+[ -f "$HOME/.config/claude-profiles/claude-profiles.zsh" ] && source "$HOME/.config/claude-profiles/claude-profiles.zsh"
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+
+# Ring: run a Ring function from the nearest workspace's .ring/ (needs Homebrew bash 5)
+ring() {
+  local d=$PWD
+  while [[ $d != / && ! -f $d/.ring/scripts/ring.sh ]]; do d=${d:h}; done
+  [[ -f $d/.ring/scripts/ring.sh ]] || { echo "ring: no .ring/ found" >&2; return 2; }
+  /opt/homebrew/bin/bash "$d/.ring/scripts/ring.sh" "ring-$@"
+}

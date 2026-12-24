@@ -94,6 +94,13 @@ packages. The standalone Neovim setup scripts are retained for manual use.
 
 ## Optional development tools
 
+Ghostty's font preference lives in `ghostty-font.conf`, a configuration fragment
+included from `~/.config/ghostty/config` with
+`config-file = ../../dotfiles/ghostty-font.conf`. It selects **Iosevka Term**,
+which must be installed separately from [Iosevka](https://typeof.net/Iosevka/).
+This fragment is not a Stow package; other Ghostty settings remain in the
+existing application configuration.
+
 The Neovim configuration may use these global npm language tools:
 
 ```sh
